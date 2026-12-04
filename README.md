@@ -1,8 +1,8 @@
-# DSpace 7 REST Contract
+# DSpace REST Contract
 
-This repository documents new DSpace REST API Contract beginning with version 7.0.
+This repository documents the current DSpace REST API Contract beginning with DSpace version 7.0.
 * The code that implements this contract is on the  [`main` branch](https://github.com/DSpace/DSpace/tree/main/dspace-server-webapp) of the DSpace backend.
-* One example client which utilizes this contract is the [DSpace User Interface](https://github.com/DSpace/dspace-angular/), built in [Angular.io](https://angular.io/).
+* One example client which utilizes this contract is the DSpace frontend [DSpace User Interface](https://github.com/DSpace/dspace-angular/), built with [Angular.io](https://angular.io/).
 
 ## Table of Contents
 * [REST Endpoints](#rest-endpoints)
@@ -21,7 +21,6 @@ This repository documents new DSpace REST API Contract beginning with version 7.
     * [HATEOAS & HAL](#hateoas--hal)
     * [Statelessness](#statelessness)
         * [JSON Web Tokens](#json-web-tokens)
-    * [ALPS](#alps---application-level-profile-semantics)
     * [Spring Technology Alignment](#spring-technology-alignment)
 * [Content Negotiation](#content-negotiation)
     * [Language Support](#language-support)
@@ -55,6 +54,7 @@ This type of endpoint interacts with a group (or collection) of resources (objec
 - `POST` -
 Creates a new resource (object) and adds it to the group. Any required data (i.e. attributes) for the new object _must be included_ in the request body. An empty request body is not allowed, unless you are creating an empty object with no attributes.
     - Related or additional information (such as required associations to other objects) may be passed as querystring parameters in the request, _if it is required to create the object._
+    - A successful JSON creation returns `201 Created` with a `Location` response header containing the absolute URI of the created resource.
         ```
         # For example, creating a Collection *requires* linking it to a parent Community
         # In this scenario, we must have a querystring param to specify the parent Community UUID
@@ -213,10 +213,6 @@ The REST API is [stateless](https://restfulapi.net/statelessness/), meaning the 
 
 #### JSON Web Tokens
 [JSON Web Tokens (JWT)](https://jwt.io/) are used to store state (and authentication) information between requests. This is the format of token the REST API returns to the client. The client should return the JWT to the server in subsequent requests.
-
-### ALPS - Application Level Profile Semantics
-**While not yet implemented**, we expect future support for the ALPS metadata (<http://alps.io/>), so a profile link MUST exist from the root of API.
-A profile link as defined in [RFC 6906](<https://tools.ietf.org/html/rfc6906>), is a place to include application level details. See the ALPS draft spec (http://tools.ietf.org/html/draft-amundsen-richardson-foster-alps-00)
 
 ### Spring Technology Alignment
 While it's an implementation detail, the new REST API uses many Spring REST (Java) libraries, including:
