@@ -33,6 +33,19 @@ This call will return a JWT (JSON Web Token) in the response in the Authorizatio
 curl -v "https://{dspace-server.url}/api/core/items" -H "Authorization: Bearer eyJhbG...COdbo"
 ```
 
+#### Optionally returning the token in a temporary cookie
+_Available since DSpace 11.0 (and 10.x, if backported)._
+
+If the configuration property `rest.authn.login.allow-auth-cookie` is set to `true` (default `false`), a client can add the parameter `setCookie=true` to the login request:
+
+```
+curl -v -X POST https://{dspace-server.url}/server/api/authn/login --data "user=dspacedemo%2Badmin%40gmail.com&password=dspace&setCookie=true" -H "X-XSRF-TOKEN: {csrf-token}" -b "DSPACE-XSRF-COOKIE={xsrf-cookie}"
+```
+
+The JWT is then returned both in the Authorization header (as usual) and in a temporary `Authorization-cookie` (`HttpOnly; Secure; SameSite=None; Path=/server/api/authn`), i.e. the same cookie that is sent after an external login such as Shibboleth. Another client (e.g. the Angular UI on another host) can then exchange that cookie for a token by calling the login endpoint with the cookie and without other parameters; the token is returned in the Authorization header and the cookie is removed.
+
+If `rest.authn.login.allow-auth-cookie` is `false`, or `setCookie` is not `true`, the parameter is ignored and only the Authorization header is returned. Creating the cookie does not change the CSRF token; the CSRF token changes when the cookie is exchanged.
+
 ### Shibboleth authentication
 The shibboleth realm exposes a location attribute that must be followed by the client to establish a shibboleth session so that subsequent call to the login endpoint will succeed returning the JWT.
 
