@@ -171,4 +171,5 @@ The categories returned depend on the type of the DSpaceObject (Site, Community,
 Possible response status:
 
 * 200 OK - The DSpaceObject has been found, and its categories, possibly an empty page, have been returned.
-* 400 Bad Request - The `uri` parameter is missing or its format is incorrect, or no DSpaceObject exists for the given UUID.
+* 400 Bad Request - The `uri` parameter is missing or its format is incorrect.
+* 404 Not Found - No DSpaceObject exists for the given UUID.

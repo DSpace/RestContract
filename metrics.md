@@ -89,3 +89,22 @@ Status codes:
 * 401 Unauthorized - if the metric is not accessible to the Anonymous user and the request is not authenticated
 * 403 Forbidden - if the user is authenticated but does not have sufficient permissions. Access requires the READ permission on the item related to the metric and the metric being exposed in one of the metrics boxes configured for the item's entity type (when no metrics box is configured for that entity type, this second condition is not enforced); administrators can always access it
 * 404 Not Found - if the metric doesn't exist (or was already deleted)
+
+## Metrics layout box configuration
+Layout boxes of type `METRICS` expose their configuration through the `configuration` property of the box resource, with `type` set to `boxmetricsconfiguration`.
+
+```json
+{
+  "type": "boxmetricsconfiguration",
+  "maxColumns": 2,
+  "metrics": ["view", "download", "scopus"]
+}
+```
+
+Properties:
+
+* `type` - always `boxmetricsconfiguration`
+* `maxColumns` - optional, the maximum number of columns used to render the metrics in the box
+* `metrics` - the list of metric types (the `metricType` of the [metrics](#single-metric)) shown in the box; each entry has a maximum length of 255 characters
+
+A metric is accessible through the [metrics endpoint](#single-metric) by non-administrators only if it is listed in one of the metrics boxes configured for the entity type of the related item.

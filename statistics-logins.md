@@ -110,7 +110,7 @@ Possible response status
 - 200 OK - The search was performed, possibly returning an empty result
 - 401 Unauthorized - The request is not authenticated
 - 403 Forbidden - The authenticated user is not an administrator
-- 422 Unprocessable Entity - `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
+- 400 Bad Request - `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
 
 ## All login statistics
 **GET /api/statistics/logins**

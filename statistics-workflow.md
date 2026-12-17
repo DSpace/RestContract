@@ -7,9 +7,9 @@ and only actions that require a UI interaction (`previousActionRequiresUI: true`
 are taken into account. The records are used by two families of read-only
 endpoints:
 
-* **workflow owner statistics** (`/api/statistics/workflowOwners`), which aggregate
+* **workflow owner statistics** (`/api/statistics/workflowowners`), which aggregate
   the actions performed by each EPerson;
-* **workflow step statistics** (`/api/statistics/wfSteps`), which aggregate the
+* **workflow step statistics** (`/api/statistics/workflowstepstatistics`), which aggregate the
   actions performed in each workflow step.
 
 Both endpoints are restricted to administrators: all data-returning methods are
@@ -26,24 +26,24 @@ does **not** grant access to the REST endpoints below: those always require the
 `ADMIN` authority.
 
 ## Workflow owner statistics
-**GET /api/statistics/workflowOwners**
+**GET /api/statistics/workflowowners**
 
 As there is no use case to iterate over all the workflow owners without a date
 range, the main endpoint is not implemented and a `405` error code is returned
 according to our [general error response codes](README.md#Error-codes).
 
 ## Single workflow owner statistics
-**GET /api/statistics/workflowOwners/<:uuid>**
+**GET /api/statistics/workflowowners/<:uuid>**
 
 Returns the aggregated workflow statistics for the EPerson identified by the
 given UUID. The UUID is the EPerson UUID, not a separate statistics identifier.
 
-An example JSON response document to `/api/statistics/workflowOwners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11`:
+An example JSON response document to `/api/statistics/workflowowners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11`:
 ```json
 {
   "id": "8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11",
-  "type": "workflowOwner",
-  "uniqueType": "statistics.workflowOwner",
+  "type": "workflowowner",
+  "uniqueType": "statistics.workflowowner",
   "name": "First User",
   "email": "user1@email.com",
   "count": 6,
@@ -55,7 +55,7 @@ An example JSON response document to `/api/statistics/workflowOwners/8e1f6e30-1d
   },
   "_links": {
     "self": {
-      "href": "https://{dspace.url}/server/api/statistics/workflowOwners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11"
+      "href": "https://{dspace.url}/server/api/statistics/workflowowners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11"
     }
   }
 }
@@ -64,8 +64,8 @@ An example JSON response document to `/api/statistics/workflowOwners/8e1f6e30-1d
 Attributes:
 
 - `id`: the UUID of the EPerson whose actions are counted
-- `type`: always `workflowOwner`
-- `uniqueType`: always `statistics.workflowOwner`
+- `type`: always `workflowowner`
+- `uniqueType`: always `statistics.workflowowner`
 - `name`: the full name of the EPerson
 - `email`: the email address of the EPerson
 - `count`: the total number of workflow actions attributed to the EPerson
@@ -88,7 +88,7 @@ Possible response status
 - 404 Not Found - No EPerson exists with the given UUID, or that EPerson has no recorded workflow actions
 
 ## Search workflow owner statistics by date range
-**GET /api/statistics/workflowOwners/search/byDateRange**
+**GET /api/statistics/workflowowners/search/byDateRange**
 
 Returns a list of workflow owner statistics, one entry per EPerson, considering
 only the workflow actions that fall within the requested time range. Actions
@@ -110,19 +110,22 @@ offset, so the bounds are sent as `00:00Z`. The range starts at
 `00:00` of `startDate` and ends at `00:00` of `endDate`, so to cover a whole
 calendar day you should pass the following day as `endDate`.
 
-If a non-blank `collection` parameter is supplied but no Collection exists with
-that UUID (including a value that is not a valid UUID), the request fails with
-`400 Bad Request`.
+If a non-blank `collection` parameter is supplied and it is not a valid UUID, the
+request fails with `400 Bad Request`. If it is a valid UUID but no Collection
+exists with that UUID, the request fails with `404 Not Found`.
 
-An example JSON response document to `/api/statistics/workflowOwners/search/byDateRange?startDate=2026-10-01&endDate=2026-11-06&page=0&size=2`:
+If `startDate` or `endDate` is not in the `yyyy-MM-dd` format, the request fails
+with `400 Bad Request`.
+
+An example JSON response document to `/api/statistics/workflowowners/search/byDateRange?startDate=2026-10-01&endDate=2026-11-06&page=0&size=2`:
 ```json
 {
   "_embedded": {
-    "workflowOwners": [
+    "workflowowners": [
       {
         "id": "8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11",
-        "type": "workflowOwner",
-        "uniqueType": "statistics.workflowOwner",
+        "type": "workflowowner",
+        "uniqueType": "statistics.workflowowner",
         "name": "First User",
         "email": "user1@email.com",
         "count": 6,
@@ -134,14 +137,14 @@ An example JSON response document to `/api/statistics/workflowOwners/search/byDa
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/workflowOwners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11"
+            "href": "https://{dspace.url}/server/api/statistics/workflowowners/8e1f6e30-1d1e-4d63-9a3f-2a6f0e0b9c11"
           }
         }
       },
       {
         "id": "c0b6b0a4-3a5e-4f0f-9f0e-6f1c2d3e4f50",
-        "type": "workflowOwner",
-        "uniqueType": "statistics.workflowOwner",
+        "type": "workflowowner",
+        "uniqueType": "statistics.workflowowner",
         "name": "Third User",
         "email": "user3@email.com",
         "count": 4,
@@ -151,7 +154,7 @@ An example JSON response document to `/api/statistics/workflowOwners/search/byDa
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/workflowOwners/c0b6b0a4-3a5e-4f0f-9f0e-6f1c2d3e4f50"
+            "href": "https://{dspace.url}/server/api/statistics/workflowowners/c0b6b0a4-3a5e-4f0f-9f0e-6f1c2d3e4f50"
           }
         }
       }
@@ -173,24 +176,23 @@ present in the response.
 Possible response status
 
 - 200 OK - The search was performed, possibly returning an empty result
-- 400 Bad Request - The `collection` parameter does not resolve to an existing Collection
+- 400 Bad Request - The `collection` parameter is not a valid UUID, or `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
 - 401 Unauthorized - The request is not authenticated
 - 403 Forbidden - The authenticated user is not an administrator
-- 422 Unprocessable Entity - `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
+- 404 Not Found - The `collection` parameter is a valid UUID but no Collection exists with that UUID
 
 ## Workflow step statistics
-**GET /api/statistics/wfSteps**
+**GET /api/statistics/workflowstepstatistics**
 
 As there is no use case to iterate over all the workflow steps without a date
 range, the main endpoint is not implemented and a `405` error code is returned
 according to our [general error response codes](README.md#Error-codes).
 
-`wfSteps` is the abbreviated endpoint segment for workflow steps; the REST type
-is `workflowStep` and, when the steps appear in a paginated response, they are
-embedded under the `workflowSteps` key.
+The REST type is `workflowstepstatistic` and, when the steps appear in a paginated
+response, they are embedded under the `workflowstepstatistics` key.
 
 ## Single workflow step statistics
-**GET /api/statistics/wfSteps/<:id>**
+**GET /api/statistics/workflowstepstatistics/<:id>**
 
 Returns the aggregated workflow statistics for the step identified by the given
 name. **The identifier is the workflow step name, not a UUID** — for example
@@ -202,12 +204,12 @@ The `item` and `workspace` steps are final/terminal states and are counted from
 the step reached by the item, while the other steps are counted from the step
 that was left when the action was performed.
 
-An example JSON response document to `/api/statistics/wfSteps/reviewstep`:
+An example JSON response document to `/api/statistics/workflowstepstatistics/reviewstep`:
 ```json
 {
   "id": "reviewstep",
-  "type": "workflowStep",
-  "uniqueType": "statistics.workflowStep",
+  "type": "workflowstepstatistic",
+  "uniqueType": "statistics.workflowstepstatistic",
   "name": "reviewstep",
   "count": 6,
   "actionCounts": {
@@ -216,7 +218,7 @@ An example JSON response document to `/api/statistics/wfSteps/reviewstep`:
   },
   "_links": {
     "self": {
-      "href": "https://{dspace.url}/server/api/statistics/wfSteps/reviewstep"
+      "href": "https://{dspace.url}/server/api/statistics/workflowstepstatistics/reviewstep"
     }
   }
 }
@@ -225,8 +227,8 @@ An example JSON response document to `/api/statistics/wfSteps/reviewstep`:
 Attributes:
 
 - `id`: the step name
-- `type`: always `workflowStep`
-- `uniqueType`: always `statistics.workflowStep`
+- `type`: always `workflowstepstatistic`
+- `uniqueType`: always `statistics.workflowstepstatistic`
 - `name`: the step name (same value as `id`)
 - `count`: the total number of actions recorded for the step
 - `actionCounts`: a map whose keys are action names (for example `claimaction`,
@@ -248,7 +250,7 @@ Possible response status
 - 404 Not Found - No statistics exist for the given step name
 
 ## Search workflow step statistics by date range
-**GET /api/statistics/wfSteps/search/byDateRange**
+**GET /api/statistics/workflowstepstatistics/search/byDateRange**
 
 Returns a list of workflow step statistics, one entry per step, considering only
 the workflow actions that fall within the requested time range. Entries are
@@ -274,19 +276,22 @@ offset, so the bounds are sent as `00:00Z`. The range starts at
 `00:00` of `startDate` and ends at `00:00` of `endDate`, so to cover a whole
 calendar day you should pass the following day as `endDate`.
 
-If a non-blank `collection` parameter is supplied but no Collection exists with
-that UUID (including a value that is not a valid UUID), the request fails with
-`400 Bad Request`.
+If a non-blank `collection` parameter is supplied and it is not a valid UUID, the
+request fails with `400 Bad Request`. If it is a valid UUID but no Collection
+exists with that UUID, the request fails with `404 Not Found`.
 
-An example JSON response document to `/api/statistics/wfSteps/search/byDateRange?startDate=2026-10-01&endDate=2026-11-06&page=0&size=2`:
+If `startDate` or `endDate` is not in the `yyyy-MM-dd` format, the request fails
+with `400 Bad Request`.
+
+An example JSON response document to `/api/statistics/workflowstepstatistics/search/byDateRange?startDate=2026-10-01&endDate=2026-11-06&page=0&size=2`:
 ```json
 {
   "_embedded": {
-    "workflowSteps": [
+    "workflowstepstatistics": [
       {
         "id": "reviewstep",
-        "type": "workflowStep",
-        "uniqueType": "statistics.workflowStep",
+        "type": "workflowstepstatistic",
+        "uniqueType": "statistics.workflowstepstatistic",
         "name": "reviewstep",
         "count": 5,
         "actionCounts": {
@@ -295,14 +300,14 @@ An example JSON response document to `/api/statistics/wfSteps/search/byDateRange
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/wfSteps/reviewstep"
+            "href": "https://{dspace.url}/server/api/statistics/workflowstepstatistics/reviewstep"
           }
         }
       },
       {
         "id": "submit",
-        "type": "workflowStep",
-        "uniqueType": "statistics.workflowStep",
+        "type": "workflowstepstatistic",
+        "uniqueType": "statistics.workflowstepstatistic",
         "name": "submit",
         "count": 4,
         "actionCounts": {
@@ -310,7 +315,7 @@ An example JSON response document to `/api/statistics/wfSteps/search/byDateRange
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/wfSteps/submit"
+            "href": "https://{dspace.url}/server/api/statistics/workflowstepstatistics/submit"
           }
         }
       }
@@ -330,13 +335,13 @@ If no entry matches, `_embedded` is not present in the response.
 Possible response status
 
 - 200 OK - The search was performed, possibly returning an empty result
-- 400 Bad Request - The `collection` parameter does not resolve to an existing Collection
+- 400 Bad Request - The `collection` parameter is not a valid UUID, or `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
 - 401 Unauthorized - The request is not authenticated
 - 403 Forbidden - The authenticated user is not an administrator
-- 422 Unprocessable Entity - `startDate` or `endDate` is not in the expected `yyyy-MM-dd` format
+- 404 Not Found - The `collection` parameter is a valid UUID but no Collection exists with that UUID
 
 ## Current workflow step statistics
-**GET /api/statistics/wfSteps/search/current**
+**GET /api/statistics/workflowstepstatistics/search/current**
 
 Returns, for each workflow step, the number of workflow items currently waiting
 in that step, grouped by the action associated with the pending task (for example
@@ -353,15 +358,15 @@ The following parameters are supported:
 Entries are ordered by `count` in descending order; entries with the same count
 have no guaranteed relative order.
 
-An example JSON response document to `/api/statistics/wfSteps/search/current?page=0&size=20`:
+An example JSON response document to `/api/statistics/workflowstepstatistics/search/current?page=0&size=20`:
 ```json
 {
   "_embedded": {
-    "workflowSteps": [
+    "workflowstepstatistics": [
       {
         "id": "reviewstep",
-        "type": "workflowStep",
-        "uniqueType": "statistics.workflowStep",
+        "type": "workflowstepstatistic",
+        "uniqueType": "statistics.workflowstepstatistic",
         "name": "reviewstep",
         "count": 2,
         "actionCounts": {
@@ -369,14 +374,14 @@ An example JSON response document to `/api/statistics/wfSteps/search/current?pag
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/wfSteps/reviewstep"
+            "href": "https://{dspace.url}/server/api/statistics/workflowstepstatistics/reviewstep"
           }
         }
       },
       {
         "id": "editstep",
-        "type": "workflowStep",
-        "uniqueType": "statistics.workflowStep",
+        "type": "workflowstepstatistic",
+        "uniqueType": "statistics.workflowstepstatistic",
         "name": "editstep",
         "count": 1,
         "actionCounts": {
@@ -384,7 +389,7 @@ An example JSON response document to `/api/statistics/wfSteps/search/current?pag
         },
         "_links": {
           "self": {
-            "href": "https://{dspace.url}/server/api/statistics/wfSteps/editstep"
+            "href": "https://{dspace.url}/server/api/statistics/workflowstepstatistics/editstep"
           }
         }
       }
